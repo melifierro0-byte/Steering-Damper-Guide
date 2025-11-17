@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steering Damper Guide</title>
+
+<!-- Ubuntu Font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: #F2F2F2;
+    font-family: 'Ubuntu', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    min-height: 100vh;
+    padding: 20px;
+  }
+
+  header {
+    margin-top: 20px;
+    text-align: center;
+  }
+
+  header img {
+    width: 230px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    background: transparent;
+  }
+
+  .game-container {
+    background-color: #ffffff;
+    width: 90%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: 25px;
+    margin-top: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    text-align: center;
+  }
+
+  h1 {
+    color: #1b2e4a;
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+    font-weight: 700;
+  }
+
+  h2 {
+    color: #1b2e4a;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  p, li {
+    color: #1b2e4a;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  button {
+    background-color: #F7B923;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 1rem;
+    margin: 8px auto;
+    transition: background 0.3s;
+    display: block;
+  }
+
+  button:hover {
+    background-color: #e67e00;
+  }
+
+  .btn-nav {
+    background-color: #F7B923;
+  }
+
+  .btn-answer {
+    width: 100%;
+    margin: 5px 0;
+  }
+
+  .info-box {
+    background-color: rgba(85, 152, 239, 0.23);
+    padding: 15px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+  }
+
+  #result {
+    margin-top: 12px;
+    font-weight: 700;
+    color: #1b2e4a;
+    min-height: 1.2em;
+  }
+
+  .timer {
+    margin-top: 10px;
+    color: #1b2e4a;
+    font-weight: 500;
+  }
+
+  ul {
+    text-align: left;
+    margin-top: 10px;
+  }
+
+  #nextQuestionBtn {
+    background-color: #F7B923;
+    color: white;
+    display: none;
+  }
+
+  #nextQuestionBtn:hover {
+    background-color: #e67e00;
+  }
+
+</style>
+</head>
+<body>
+
+<header>
+  <img src="https://i.postimg.cc/jjhKsB9K/logo.png" alt="Mind Route Logo">
+</header>
+
+<div class="game-container">
+
+  <h1>Learn About Steering Dampers</h1>
+
+  <!-- Page 1 -->
+  <section id="page1">
+    <div class="info-box">
+      <h2>What is a steering damper?</h2>
+      <p>It is a component that stabilizes the motorcycle's steering, preventing sudden or uncontrolled movements.</p>
+    </div>
+    <button class="btn-nav" onclick="nextPage(2)">Next</button>
+  </section>
+
+  <!-- Page 2: Quiz -->
+  <section id="page2" style="display:none;">
+    <div class="info-box">
+      <h2>Quiz</h2>
+      <p id="question"></p>
+    </div>
+
+    <div id="answers"></div>
+    <p id="result"></p>
+    <div class="timer" id="timer"></div>
+
+    <button id="nextQuestionBtn" onclick="manualNext()">Next</button>
+    <button class="btn-nav" onclick="nextPage(1)">Back</button>
+  </section>
+
+  <!-- Page 3: Checklist -->
+  <section id="page3" style="display:none;">
+    <div class="info-box">
+      <h2>Maintenance Checklist</h2>
+    </div>
+
+    <ul>
+      <li><input type="checkbox"> Check for leaks in the damper</li>
+      <li><input type="checkbox"> Ensure it is properly secured</li>
+      <li><input type="checkbox"> Regular cleaning</li>
+    </ul>
+
+    <button class="btn-nav" onclick="nextPage(2)">Back</button>
+    <button class="btn-nav" onclick="restart()">Restart</button>
+  </section>
+
+</div>
+
+<script>
+let currentPage = 1;
+let currentQuestion = 0;
+let timerInterval;
+let timeLeft = 40;
+
+const questions = [
+  {
+    question: "What is the main function of a steering damper?",
+    options: [
+      { text: "Prevent sudden movements", correct: true, reason: "Correct! The damper stabilizes the steering and avoids shaking." },
+      { text: "Increase speed", correct: false, reason: "Incorrect. Its function is to provide stability, not speed." }
+    ]
+  },
+  {
+    question: "Where is the steering damper located?",
+    options: [
+      { text: "Between the chassis and the front fork", correct: true, reason: "Correct! It is placed between the fork and chassis to absorb vibrations." },
+      { text: "On the rear wheel", correct: false, reason: "Incorrect. The rear wheel uses suspension shocks, not steering dampers." }
+    ]
+  },
+  {
+    question: "Which motorcycles need it the most?",
+    options: [
+      { text: "High-power motorcycles", correct: true, reason: "Correct! High-power bikes generate strong movements at high speeds." },
+      { text: "Electric bicycles", correct: false, reason: "Incorrect. Bicycles do not use the same steering system." }
+    ]
+  },
+  {
+    question: "What does a leak in the steering damper indicate?",
+    options: [
+      { text: "Wear or internal damage", correct: true, reason: "Correct! Oil leaks mean the damper loses effectiveness." },
+      { text: "Excessive speed", correct: false, reason: "Incorrect. Leaks relate to the damper’s condition, not speed." }
+    ]
+  },
+  {
+    question: "How often should the damper be checked?",
+    options: [
+      { text: "Every maintenance or general inspection", correct: true, reason: "Correct! It should be inspected along with the whole steering system." },
+      { text: "Only when vibration is felt", correct: false, reason: "Incorrect. Waiting for symptoms can be dangerous." }
+    ]
+  },
+  {
+    question: "What could happen if it is not working properly?",
+    options: [
+      { text: "Loss of control or 'wobble effect'", correct: true, reason: "Correct! A bad damper can cause uncontrollable handlebar movements." },
+      { text: "Better grip in curves", correct: false, reason: "Incorrect. It actually reduces stability and control." }
+    ]
+  }
+];
+
+function showPage(page) {
+  document.querySelectorAll("section").forEach(sec => sec.style.display = "none");
+  document.getElementById("page" + page).style.display = "block";
+  currentPage = page;
+
+  if (page === 2) startQuiz();
+  if (page === 3) stopTimer();
+}
+
+function nextPage(page) {
+  showPage(page);
+}
+
+function restart() {
+  currentQuestion = 0;
+  stopTimer();
+  showPage(1);
+}
+
+function startQuiz() {
+  currentQuestion = 0;
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQuestion >= questions.length) {
+    nextPage(3);
+    return;
+  }
+
+  const q = questions[currentQuestion];
+  document.getElementById("question").textContent = q.question;
+  const answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.textContent = opt.text;
+    btn.className = "btn-answer";
+    btn.onclick = () => checkAnswer(opt.correct, opt.reason);
+    answersDiv.appendChild(btn);
+  });
+
+  document.getElementById("result").textContent = "";
+  document.getElementById("timer").textContent = "";
+  document.getElementById("nextQuestionBtn").style.display = "none";
+}
+
+function checkAnswer(correct, reason) {
+  const result = document.getElementById("result");
+  result.textContent = correct ? "✅ " + reason : "❌ " + reason;
+  document.getElementById("answers").innerHTML = "";
+
+  document.getElementById("nextQuestionBtn").style.display = "block";
+  startTimer();
+}
+
+function startTimer() {
+  timeLeft = 40;
+  document.getElementById("timer").textContent = "⏳ Moving in: " + timeLeft + "s";
+  stopTimer();
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    if (timeLeft >= 0) {
+      document.getElementById("timer").textContent = "⏳ Moving in: " + timeLeft + "s";
+    }
+    if (timeLeft <= 0) {
+      manualNext();
+    }
+  }, 1000);
+}
+
+function manualNext() {
+  stopTimer();
+  currentQuestion++;
+  showQuestion();
+}
+
+function stopTimer() {
+  clearInterval(timerInterval);
+}
+</script>
+
+</body>
+</html>
